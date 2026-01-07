@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#0b0f16" />
+  <title>PocketService — PocketOS</title>
+  <style>
+    :root{
+      --bg:#070a10;
+      --panel:#0b0f16;
+      --panel2:#0e1420;
+      --text:#eaf0ff;
+      --muted:#9aa7c7;
+      --line:rgba(255,255,255,.10);
+      --shadow:0 18px 60px rgba(0,0,0,.55);
+      --radius:18px;
+
+      --a:#7c4dff;
+      --b:#20c997;
+      --c:#38bdf8;
+      --warn:#ffb020;
+      --danger:#ff4d6d;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1000px 600px at 15% 10%, rgba(124,77,255,.22), transparent 60%),
+        radial-gradient(900px 650px at 85% 20%, rgba(32,201,151,.16), transparent 60%),
+        radial-gradient(700px 500px at 55% 85%, rgba(56,189,248,.10), transparent 60%),
+        linear-gradient(180deg, #04060b 0%, var(--bg) 50%, #04060b 100%);
+      overflow-x:hidden;
+    }
+
+    a{color:inherit; text-decoration:none}
+    .wrap{max-width:1120px; margin:0 auto; padding:26px 18px 80px}
+
+    /* top bar */
+    .topbar{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter: blur(14px);
+      background: rgba(7,10,16,.55);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner{
+      max-width:1120px; margin:0 auto; padding:12px 18px;
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px; min-width: 220px;
+    }
+    .logo{
+      width:36px; height:36px; border-radius: 12px;
+      background:
+        radial-gradient(14px 14px at 30% 30%, rgba(255,255,255,.35), transparent 60%),
+        linear-gradient(135deg, rgba(124,77,255,.95), rgba(32,201,151,.90));
+      box-shadow: 0 10px 25px rgba(124,77,255,.18);
+      border: 1px solid rgba(255,255,255,.22);
+    }
+    .brand-title{font-weight:750; letter-spacing:.2px}
+    .brand-sub{font-size:12px; color:var(--muted); margin-top:2px}
+    .nav{
+      display:flex; gap:16px; align-items:center; justify-content:center;
+      flex:1;
+    }
+    .nav a{
+      font-size:13px; color:var(--muted);
+      padding:9px 10px; border-radius: 12px;
+      transition:.18s ease;
+      border:1px solid transparent;
+    }
+    .nav a:hover{color:var(--text); background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.08)}
+    .actions{display:flex; gap:10px; align-items:center; min-width: 220px; justify-content:flex-end}
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:10px;
+      padding:10px 12px; border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      box-shadow: 0 10px 20px rgba(0,0,0,.20);
+      cursor:pointer;
+      transition:.18s ease;
+      font-weight:650;
+      font-size:13px;
+      user-select:none;
+    }
+    .btn:hover{transform: translateY(-1px); border-color: rgba(255,255,255,.22); background: rgba(255,255,255,.06)}
+    .btn.primary{
+      border: 1px solid rgba(124,77,255,.50);
+      background: linear-gradient(135deg, rgba(124,77,255,.90), rgba(32,201,151,.65));
+      box-shadow: 0 16px 30px rgba(124,77,255,.16);
+    }
+    .btn.primary:hover{filter:saturate(1.05) brightness(1.03)}
+    .chip{
+      font-size:12px; padding:7px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.03);
+      color: var(--muted);
+    }
+
+    /* hero */
+    .hero{padding:42px 0 26px; display:grid; gap:24px; grid-template-columns: 1.25fr .95fr; align-items:start}
+    .hero h1{
+      margin:0;
+      font-size: clamp(30px, 4vw, 46px);
+      line-height:1.06;
+      letter-spacing: -.6px;
+    }
+    .grad{
+      background: linear-gradient(90deg, #ffffff, rgba(255,255,255,.86), rgba(124,77,255,.9), rgba(32,201,151,.85));
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+    }
+    .hero p{margin:14px 0 0; color: var(--muted); font-size: 15px; line-height:1.55; max-width: 58ch}
+    .hero-cta{display:flex; gap:10px; flex-wrap:wrap; margin-top:18px}
+    .kpis{display:flex; gap:12px; flex-wrap:wrap; margin-top:18px}
+    .kpi{
+      padding:12px 14px; border-radius: 16px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.03);
+      box-shadow: var(--shadow);
+      min-width: 160px;
+    }
+    .kpi b{font-size:16px}
+    .kpi div{font-size:12px; color: var(--muted); margin-top:4px}
+
+    /* mock card */
+    .mock{
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,.12);
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .mock-top{
+      display:flex; justify-content:space-between; align-items:center;
+      padding:14px 16px; border-bottom: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+    }
+    .mock-top .title{font-weight:750}
+    .dots{display:flex; gap:7px}
+    .dot{width:10px; height:10px; border-radius:999px; opacity:.9}
+    .dot:nth-child(1){background:#ff5d5d}
+    .dot:nth-child(2){background:#ffb020}
+    .dot:nth-child(3){background:#20c997}
+    .mock-body{padding:16px}
+    .mock-h{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      margin-bottom:14px;
+    }
+    .mock-badge{
+      font-size:12px; color: var(--muted);
+      padding:6px 10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.03);
+    }
+    .menu{
+      display:grid; gap:10px;
+    }
+    .menu button{
+      width:100%;
+      padding:14px 14px;
+      border-radius: 14px;
+      border: 2px solid rgba(255,255,255,.18);
+      background: rgba(0,0,0,.25);
+      color: var(--text);
+      font-family: ui-serif, Georgia, "Times New Roman", serif;
+      font-size: 22px;
+      letter-spacing: .6px;
+      cursor:pointer;
+      transition:.16s ease;
+    }
+    .menu button:hover{
+      transform: translateY(-1px);
+      border-color: rgba(124,77,255,.55);
+      box-shadow: 0 14px 25px rgba(0,0,0,.35);
+    }
+    .menu button.alt{
+      font-size: 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      opacity:.95;
+    }
+    .menu button.highlight{
+      background: linear-gradient(90deg, rgba(56,189,248,.16), rgba(124,77,255,.18));
+      border-color: rgba(56,189,248,.35);
+    }
+    .note{
+      margin-top:12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    /* sections */
+    section{margin-top:22px}
+    .grid-3{display:grid; gap:14px; grid-template-columns: repeat(3, 1fr)}
+    .grid-2{display:grid; gap:14px; grid-template-columns: repeat(2, 1fr)}
+    .card{
+      padding:16px 16px;
+      border-radius: var(--radius);
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.03);
+      box-shadow: var(--shadow);
+    }
+    .card h3{margin:0 0 8px; font-size:16px}
+    .card p{margin:0; color:var(--muted); font-size:13px; line-height:1.6}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      font-size:12px; color: var(--muted);
+      padding:7px 10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.03);
+      margin-bottom:10px;
+    }
+    .pill i{
+      width:8px; height:8px; border-radius:999px; display:inline-block;
+      background: linear-gradient(135deg, var(--a), var(--b));
+      box-shadow: 0 0 0 3px rgba(124,77,255,.15);
+    }
+
+    .split{
+      display:grid; gap:14px; grid-template-columns: 1fr 1fr; align-items:start
+    }
+
+    /* timeline */
+    .timeline{display:grid; gap:10px}
+    .titem{
+      display:grid; grid-template-columns: 110px 1fr;
+      gap:12px; padding:14px 14px;
+      border-radius: var(--radius);
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.03);
+    }
+    .tdate{
+      font-size:12px; color:var(--muted);
+      padding-top:3px;
+    }
+    .titem b{display:block; margin-bottom:4px}
+    .titem span{color:var(--muted); font-size:13px; line-height:1.55}
+
+    /* faq */
+    details{
+      border-radius: var(--radius);
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.03);
+      padding: 12px 14px;
+    }
+    details + details{margin-top:10px}
+    summary{
+      cursor:pointer;
+      list-style:none;
+      font-weight:700;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+    }
+    summary::-webkit-details-marker{display:none}
+    .chev{color:var(--muted)}
+    details[open] .chev{transform: rotate(180deg)}
+    details p{margin:10px 0 0; color:var(--muted); line-height:1.6; font-size:13px}
+
+    /* footer */
+    footer{
+      margin-top:28px;
+      padding-top:18px;
+      border-top:1px solid rgba(255,255,255,.10);
+      color:var(--muted);
+      font-size:12px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    /* responsive */
+    @media (max-width: 980px){
+      .hero{grid-template-columns: 1fr}
+      .actions{min-width:auto}
+      .brand{min-width:auto}
+      .nav{display:none}
+      .grid-3{grid-template-columns: 1fr}
+      .grid-2{grid-template-columns: 1fr}
+      .split{grid-template-columns: 1fr}
+      .titem{grid-template-columns: 1fr}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <div class="brand-title">PocketService</div>
+          <div class="brand-sub">официальный сервис и документация PocketOS</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a href="#about">О PocketOS</a>
+        <a href="#features">Функции</a>
+        <a href="#versions">Версии</a>
+        <a href="#service">Сервис</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="actions">
+        <span class="chip" id="statusChip">Статус: online</span>
+        <a class="btn" href="#service">Связаться</a>
+        <a class="btn primary" href="#download">Открыть центр</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1>
+          PocketOS — <span class="grad">минималистичная “операционка”</span><br>
+          с Recovery-центром и сервисной логикой
+        </h1>
+        <p>
+          PocketService — это страница-объяснение, поддержка и “центральное место”, где живут: концепт PocketOS,
+          PocketRecovery Center и всё, что относится к настройкам, сбросу и сервисным действиям.
+        </p>
+
+        <div class="hero-cta">
+          <a class="btn primary" href="#about">Что это такое</a>
+          <button class="btn" id="copyBtn" type="button">Скопировать текст для поста</button>
+          <a class="btn" href="#faq">Частые вопросы</a>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi">
+            <b>Recovery-first</b>
+            <div>сначала восстановление, потом “вход”</div>
+          </div>
+          <div class="kpi">
+            <b>Лёгкий дизайн</b>
+            <div>Стартово стоит тёмная тема, благодаря которой глазам легче читать</div>
+          </div>
+          <div class="kpi">
+            <b>Сервис-логика</b>
+            <div>настройки, подтверждения, безопасный сброс</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mock" id="download">
+        <div class="mock-top">
+          <div class="title">PocketRecovery Center</div>
+          <div class="dots" aria-hidden="true">
+            <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          </div>
+        </div>
+        <div class="mock-body">
+          <div class="mock-h">
+            <div style="font-weight:750">PocketOS</div>
+            <div class="mock-badge">Center v1.1</div>
+          </div>
+          <div class="menu">
+            <button type="button" id="btnLogin">ВВОЙТИ</button>
+            <button type="button" class="alt highlight" id="btnOther">other settings</button>
+            <button type="button" class="alt" id="btnReset">reboot all data</button>
+          </div>
+          <div class="note" id="note">
+            Подсказка: нажми “reboot all data”, чтобы увидеть подтверждение (как на твоих скринах).
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section id="about" class="split">
+      <div class="card">
+        <div class="pill"><i></i> Что такое PocketOS</div>
+        <h3>Концепт “ОС” в карманном формате</h3>
+        <p>
+          PocketOS — это идея интерфейса, который ведёт себя как система: есть “вход”, сервисные настройки,
+          подтверждение опасных действий и Recovery-центр. Визуально — строгий минимализм, крупные кнопки,
+          и ощущение, будто это реально системный экран.
+        </p>
+      </div>
+      <div class="card">
+        <div class="pill"><i></i> PocketService</div>
+        <h3>Зачем нужен PocketService</h3>
+        <p>
+          PocketService объясняет, как устроена PocketOS, что делает Recovery Center, и какие действия считаются
+          “сервисными”. Плюс — это место, где можно держать документацию, changelog, правила дизайна,
+          и “тон” проекта.
+        </p>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="card" style="margin-bottom:14px">
+        <div class="pill"><i></i> Функции</div>
+        <h3>Что уже “читается” по интерфейсу (и что можно развить)</h3>
+        <p>
+          Твои скрины — это база. Ниже — список фишек, которые логично выглядят и реально качают PocketOS.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>Recovery Center</h3>
+          <p>
+            Отдельный “системный” экран для действий восстановления: сброс, восстановление настроек,
+            безопасные процедуры, сервисный режим.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Подтверждение опасных действий</h3>
+          <p>
+            Перед сбросом — окно “ты уверен?” и ввод ответа. Это создаёт ощущение настоящей системы
+            и защищает от мисклика.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Минимализм + акценты</h3>
+          <p>
+            Чёрный фон, красивый дизайн и красивые темы = стиль,
+            который легко узнаётся.
+          </p>
+        </div>
+        <div class="card">
+          <h3>PocketMarket</h3>
+          <p>
+            В этом магазине приложений можно купить/скачать приложения на PocketOS
+          </p>
+        </div>
+        <div class="card">
+          <h3>Настройки</h3>
+          <p>
+            В настройках можно изменить режимы батареи, посмотреть характеристики и версию устройства.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Версии и сборки</h3>
+          <p>
+            Changelog с версиями 1, 2, 3, 4, 4.OPT.1, 5, 6 содержащие короткие изменения — выглядит
+            как реальный продукт.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="versions" class="split">
+      <div class="card">
+        <div class="pill"><i></i> История</div>
+        <h3>Лента новостей</h3>
+        <p style="margin-bottom:10px">
+          Лента новостей помогает вам быть в курсе текущих обновлений и новостей об нашей операционной системе PocketOS
+        </p>
+
+        <div class="timeline">
+          <div class="titem">
+            <div class="tdate">Июль 2024 (обновлено: 9 января 2026)</div>
+            <div>
+              <b>PocketRecovery Center 1.1</b>
+              <span>Главный экран с “Other settings”, “reboot all data” + окно подтверждения сброса.</span>
+            </div>
+          </div>
+          <div class="titem">
+            <div class="tdate">v6.0 Июль 2024 (Обновлено 9 января 2026)</div>
+            <div>
+              <b>Новые Обои</b>
+              <span>Новые обои (3)</span>
+            </div>
+          </div>
+          <div class="titem">
+            <div class="tdate">v6.0 Апрель 2025 (Обновлено 9 января 2026)</div>
+            <div>
+              <b>Обновление Безопасности</b>
+              <span>В 6 версии PocketOS безопасность была обновлена до версии 1.1.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="service">
+        <div class="pill"><i></i> Сервис</div>
+        <h3>Как PocketService может помогать</h3>
+        <p style="margin-bottom:10px">
+          Это блок, где ты можешь размещать инструкции, “куда нажимать”, и правила проекта.
+          Ниже — пример “как это выглядит”.
+        </p>
+
+        <div class="grid-2">
+          <div class="card" style="background:rgba(0,0,0,.18)">
+            <h3 style="margin-bottom:6px">Поддержка</h3>
+            <p>
+              • FAQ для новичков<br>
+              • инструкции по Recovery<br>
+              • что делать при баге<br>
+              • “безопасный сброс”
+            </p>
+          </div>
+          <div class="card" style="background:rgba(0,0,0,.18)">
+            <h3 style="margin-bottom:6px">Документация</h3>
+            <p>
+              • структура меню<br>
+              • экранные состояния<br>
+              • тексты/тон сообщений<br>
+              • правила UI (рамки, отступы)
+            </p>
+          </div>
+        </div>
+
+        <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap">
+          <button class="btn primary" type="button" id="openModal">Оставить сообщение</button>
+          <button class="btn" type="button" id="toggleStatus">Переключить статус</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="card" style="margin-bottom:14px">
+        <div class="pill"><i></i> FAQ</div>
+        <h3>Частые вопросы</h3>
+        <p>Сделал ответы короткими и “системными”, чтобы подходило под стиль PocketOS.</p>
+      </div>
+
+      <details>
+        <summary>Это реальная ОС или концепт? <span class="chev">▼</span></summary>
+        <p>
+          На сейчас — концепт интерфейса (как “операционка”), но его можно развивать до настоящего приложения/сайта/игры.
+          Сила PocketOS — в ощущении системы: recovery, подтверждения, настройки, статусы.
+        </p>
+      </details>
+      <details>
+        <summary>Почему всё на тёмном фоне? <span class="chev">▼</span></summary>
+        <p>
+          Тёмная тема = “системность” + стиль + читаемость. Плюс акцентная подсветка делает интерфейс живым.
+        </p>
+      </details>
+      <details>
+        <summary>Зачем “ввод ответа” при сбросе? <span class="chev">▼</span></summary>
+        <p>
+          Это защита от случайного нажатия и атмосфера настоящего recovery. Можно сделать варианты: “YES”, код, пароль.
+        </p>
+      </details>
+      <details>
+        <summary>Можно ли сделать это как приложение? <span class="chev">▼</span></summary>
+        <p>
+          Да. Лёгкий путь: WebView (сайт внутри приложения). Посложнее: Flutter/React Native. Или даже UE UI, если хочешь “игровую ОС”.
+        </p>
+      </details>
+    </section>
+
+    <footer>
+      <div>© <span id="year"></span> PocketService. Сделано под PocketOS вайб.</div>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+        <span class="chip">Build: PS-1.0</span>
+        <a class="btn" href="#download">Наверх</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal" style="
+    position:fixed; inset:0; display:none; place-items:center; z-index:60;
+    background: rgba(0,0,0,.55); backdrop-filter: blur(10px);
+    padding:18px;">
+    <div style="
+      width:min(560px, 100%);
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.14);
+      background: linear-gradient(180deg, rgba(11,15,22,.98), rgba(8,10,16,.98));
+      box-shadow: 0 30px 90px rgba(0,0,0,.65);
+      overflow:hidden;">
+      <div style="padding:14px 16px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,.10)">
+        <b>Сообщение в PocketService</b>
+        <button class="btn" id="closeModal" type="button">Закрыть</button>
+      </div>
+      <div style="padding:14px 16px">
+        <div style="color:var(--muted); font-size:13px; line-height:1.5; margin-bottom:10px">
+          Это демо-форма (без отправки на сервер). Можно подключить Telegram/почту позже.
+        </div>
+        <label style="display:block; font-size:12px; color:var(--muted); margin:10px 0 6px">Тема</label>
+        <input id="topic" placeholder="Например: PocketOS 6.0 — меню настроек"
+          style="width:100%; padding:12px 12px; border-radius:14px; border:1px solid rgba(255,255,255,.14);
+          background: rgba(255,255,255,.04); color: var(--text); outline:none;" />
+
+        <label style="display:block; font-size:12px; color:var(--muted); margin:10px 0 6px">Текст</label>
+        <textarea id="message" rows="5" placeholder="Опиши идею или проблему…"
+          style="width:100%; padding:12px 12px; border-radius:14px; border:1px solid rgba(255,255,255,.14);
+          background: rgba(255,255,255,.04); color: var(--text); outline:none; resize:vertical;"></textarea>
+
+        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px; flex-wrap:wrap">
+          <button class="btn" id="copyMsg" type="button">Скопировать</button>
+          <button class="btn primary" id="okModal" type="button">Готово</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (q) => document.querySelector(q);
+
+    // year
+    $("#year").textContent = new Date().getFullYear();
+
+    // fake status toggle
+    let online = true;
+    $("#toggleStatus").addEventListener("click", () => {
+      online = !online;
+      $("#statusChip").textContent = "Статус: " + (online ? "online" : "recovery mode");
+      $("#statusChip").style.borderColor = online ? "rgba(255,255,255,.14)" : "rgba(255,176,32,.45)";
+      $("#statusChip").style.color = online ? "var(--muted)" : "rgba(255,176,32,.95)";
+    });
+
+    // copy "post" text
+    $("#copyBtn").addEventListener("click", async () => {
+      const text =
+`PocketService — страница проекта PocketOS.
+
+PocketOS — концепт “операционки” с системным интерфейсом:
+• PocketRecovery Center (восстановление и сервис)
+• Other settings (настройки)
+• reboot all data (сброс) с подтверждением
+
+Стиль: тёмная тема + минимализм + акцентная подсветка.
+Цель: ощущение настоящей системы, даже если это концепт/приложение/игра.`;
+      try{
+        await navigator.clipboard.writeText(text);
+        $("#copyBtn").textContent = "Скопировано ✅";
+        setTimeout(()=>$("#copyBtn").textContent="Скопировать текст для поста", 1400);
+      }catch(e){
+        alert("Не получилось скопировать. Выдели и скопируй вручную:\n\n" + text);
+      }
+    });
+
+    // mock buttons
+    $("#btnLogin").addEventListener("click", () => {
+      $("#note").textContent = "Вход: сюда можно поставить экран авторизации или загрузку рабочего стола PocketOS.";
+    });
+    $("#btnOther").addEventListener("click", () => {
+      $("#note").textContent = "Other settings: тут можно сделать меню языка, темы, звука, безопасности и developer options.";
+    });
+    $("#btnReset").addEventListener("click", () => {
+      const ans = prompt("Ты уверен что хочешь сбросить настройки?\nВведите ваш ответ:");
+      if (ans === null) {
+        $("#note").textContent = "Сброс отменён. Система осталась в безопасном состоянии.";
+        return;
+      }
+      const ok = ["да","yes","y","true","ок","окей"].includes(ans.trim().toLowerCase());
+      $("#note").textContent = ok
+        ? "reboot all data: подтверждено. (Демо) Здесь будет сброс/очистка профиля."
+        : "reboot all data: отклонено. Неверный ответ — действие не выполнено.";
+    });
+
+    // modal
+    const modal = $("#modal");
+    const open = () => modal.style.display = "grid";
+    const close = () => modal.style.display = "none";
+
+    $("#openModal").addEventListener("click", open);
+    $("#closeModal").addEventListener("click", close);
+    $("#okModal").addEventListener("click", close);
+    modal.addEventListener("click", (e) => { if(e.target === modal) close(); });
+
+    $("#copyMsg").addEventListener("click", async () => {
+      const topic = $("#topic").value.trim() || "(без темы)";
+      const msg = $("#message").value.trim() || "(пусто)";
+      const text = `PocketService message\nТема: ${topic}\n\n${msg}`;
+      try{
+        await navigator.clipboard.writeText(text);
+        $("#copyMsg").textContent = "Скопировано ✅";
+        setTimeout(()=>$("#copyMsg").textContent="Скопировать", 1400);
+      }catch(e){
+        alert("Не удалось скопировать. Текст:\n\n" + text);
+      }
+    });
+
+    // smooth scroll for internal links
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener("click",(e)=>{
+        const id = a.getAttribute("href");
+        const el = document.querySelector(id);
+        if(!el) return;
+        e.preventDefault();
+        el.scrollIntoView({behavior:"smooth", block:"start"});
+      });
+    });
+  </script>
+</body>
+</html>
